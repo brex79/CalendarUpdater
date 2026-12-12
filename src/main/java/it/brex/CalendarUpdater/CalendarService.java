@@ -72,7 +72,7 @@ public class CalendarService {
         	        </C:filter>
         	    </C:calendar-query>
         	    """, startUtc, endUtc, nomeEvento);
-        System.out.println("xmlQuery: " + xmlQuery);
+        //System.out.println("xmlQuery: " + xmlQuery);
         
         /*	SOLO DATE
         String xmlQuery = """
@@ -136,6 +136,7 @@ public class CalendarService {
                     // Filtro per titolo/sommario dell'evento (case-insensitive)
                     if (nomeEvento != null && !nomeEvento.isBlank()) {
                     	
+                    	/*
                     	System.out.println("---------------------------------");
                     	System.out.println("uid: " + uid);
                     	System.out.println("nomeEvento: " + nomeEvento);
@@ -145,6 +146,7 @@ public class CalendarService {
                     	System.out.println("dataFine: " + dataFine);
                     	System.out.println("sequence: " + curSequence);
                     	System.out.println("---------------------------------");
+                    	*/
                     	
                         if ( summary == null ) {
                             continue;

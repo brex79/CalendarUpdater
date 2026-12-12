@@ -10,5 +10,6 @@ public record AppConfig (
     String mittente,
     String oggetto,
     String pathCalendar,
-    String folderToMove
+    String folderToMove,
+    String folderToCheck
 ) {}

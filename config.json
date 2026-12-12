@@ -6,5 +6,6 @@
 	"mittente":"carlo.bressan@siav.it",
 	"oggetto":"[SIAV] Modifica evento",
 	"pathCalendar": "https://dav.mailbox.org/caldav/Y2FsOi8vMC80NQ",
-	"folderToMove": "INBOX/Siav/Siav_Eventi"
+	"folderToMove": "",
+	"folderToCheck": "INBOX/Siav/Siav_Eventi"
 }

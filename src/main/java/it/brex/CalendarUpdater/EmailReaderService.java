@@ -51,12 +51,13 @@ public class EmailReaderService {
         	
         	// Data ricerca
     		Date dataRicerca = new Date();
-        	// dataRicerca = dateFormatter.parse("26/10/2026");
+        	dataRicerca = dateFormatter.parse("11/12/2026");
         	
         	// Carica le configurazioni
         	AppConfig configFile = ConfigLoader.loadConfig();
             
         	// Stampa la configurazione
+        	/*
         	System.out.println("host: " + configFile.host());
         	System.out.println("port: " + configFile.port());
         	System.out.println("username: " + configFile.username());
@@ -66,6 +67,7 @@ public class EmailReaderService {
         	System.out.println("dataRicezione: " + dataRicerca);
         	System.out.println("pathCalendar: " + configFile.pathCalendar());
         	System.out.println("folderToMove: " + configFile.folderToMove());
+        	*/
         	
         	// Ricerca email da elaborare
             List<EmailDettaglio> emails = service.cercaEmail(
@@ -75,6 +77,7 @@ public class EmailReaderService {
                     configFile.password(),
                     configFile.mittente(),  	// mittente (oppure null)
                     configFile.oggetto(),		// oggetto (oppure null)
+                    configFile.folderToCheck(),	// cartella dove leggere le mail
                     dataRicerca						// data (oppure null)
             );
 
@@ -83,13 +86,15 @@ public class EmailReaderService {
             
             for (EmailDettaglio email : emails) {
             	
+            	/*
             	System.out.println("---------------------------------");
                 System.out.println("Oggetto: " + email.oggetto());
                 System.out.println("Mittente: " + email.mittente());
                 System.out.println("Data: " + email.dataRicezione());
                 System.out.println("Corpo: " + email.corpo());
                 System.out.println("---------------------------------");
-                
+                */
+            	
                 bInserito = false;
                 
                 // split del corpo mail
@@ -116,6 +121,7 @@ public class EmailReaderService {
                 ZonedDateTime inizioRicerca = ZonedDateTime.now();
                 ZonedDateTime fineRicerca = inizioRicerca.plusMonths(6);
                 
+                
                 System.out.println("---------------------------------");
                 System.out.println("pathCalendar: " + configFile.pathCalendar());
                 System.out.println("username: " + configFile.username());
@@ -124,6 +130,7 @@ public class EmailReaderService {
                 System.out.println("inizio: " + inizioRicerca.toString());
                 System.out.println("fine: " + fineRicerca.toString());
                 System.out.println("---------------------------------");
+                
                 
                 // Cerca un evento nel calendario
                 List<EventoDettaglio> eventi = calendar.cercaEventi(
@@ -217,6 +224,7 @@ public class EmailReaderService {
             String password,
             String mittente,
             String oggetto,
+            String folderToCheck,
             Date dataRicezione) throws MessagingException, IOException {
 
         Properties props = new Properties();
@@ -234,7 +242,7 @@ public class EmailReaderService {
             store = session.getStore("imaps");
             store.connect(host, username, password);
 
-            inbox = store.getFolder("INBOX");
+            inbox = store.getFolder(folderToCheck);
             inbox.open(Folder.READ_ONLY);
 
             // Costruzione dinamica dei filtri di ricerca
@@ -449,7 +457,11 @@ public class EmailReaderService {
             // 3. Segna la mail come letta sul messaggio "fresco" legato a questo store
             freshMessage.setFlag(Flags.Flag.SEEN, true);
             System.out.println("Messaggio segnato come letto.");
-
+            
+            // 4. Elimina la mail
+            deleteProcessedMessage(configFile, message, logs);
+            System.out.println("Messaggio eliminato.");
+/*            
             // 4. Gestione cartella di destinazione
             targetFolder = store.getFolder(configFile.folderToMove());
             if (!targetFolder.exists()) {
@@ -473,7 +485,7 @@ public class EmailReaderService {
 
             // Espunge i messaggi eliminati dalla cartella corrente
             currentFolder.expunge();
-            
+ */           
             ret = true;
         } 
         catch (Exception ex) {
@@ -502,6 +514,55 @@ public class EmailReaderService {
         
         System.out.println(logs + " > Fine");
         return ret;
+    }
+    
+    
+    public void deleteProcessedMessage(AppConfig configFile, Message message, String logs) {
+    	
+        if (message == null) {
+            System.out.println("[INFO][" + logs + "] " + "Impossibile eliminare il messaggio: oggetto Message nullo.");
+            return;
+        }
+
+        Folder folder = message.getFolder();
+        String subject = "";
+        
+        try {
+            subject = message.getSubject();
+            subject = subject != null ? subject : "(nessun oggetto)";
+        } catch (MessagingException e) {
+        	subject = "(oggetto non leggibile)";
+        }
+        
+        int msgNumber = message.getMessageNumber();
+
+        try {
+            if (folder == null) {
+                // logInfo(configFile, logs, "Impossibile eliminare il messaggio #" + msgNumber + " ('" + subject + "'): Folder non associata.");
+                System.out.println("[INFO][" + logs + "] " + "Impossibile eliminare il messaggio #" + msgNumber + " ('" + subject + "'): Folder non associata.");
+                return;
+            }
+
+            if (!folder.isOpen()) {
+                folder.open(Folder.READ_WRITE);
+            } else if (folder.getMode() != Folder.READ_WRITE) {
+                folder.open(Folder.READ_WRITE);
+            }
+
+            message.setFlag(Flags.Flag.DELETED, true);
+
+            // Rimuove definitivamente i messaggi marcati come DELETED dalla cartella aperta.
+            // Se preferisci rimuovere solo alla chiusura del folder, puoi spostare expunge()
+            // al termine del ciclo di elaborazione di tutte le mail.
+            folder.expunge();
+
+            // logInfo(configFile, logs, "Messaggio eliminato con successo: #" + msgNumber + " - Oggetto: '" + subject + "'");
+            System.out.println("[INFO][" + logs + "] " + "Messaggio eliminato con successo: #" + msgNumber + " - Oggetto: '" + subject + "'");
+
+        } catch (MessagingException e) {
+            // logError(configFile, logs, "Errore durante l'eliminazione del messaggio #" + msgNumber + " ('" + subject + "'): " + e.getMessage(), e);
+            System.out.println("[ERROR][" + logs + "] " + "Errore durante l'eliminazione del messaggio #" + msgNumber + " ('" + subject + "'): " + e.getMessage());
+        }
     }
     
     
