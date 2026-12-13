@@ -18,6 +18,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Properties;
 
+import com.sun.security.auth.login.ConfigFile;
+
 import biweekly.component.VEvent;
 
 
@@ -51,10 +53,14 @@ public class EmailReaderService {
         	
         	// Data ricerca
     		Date dataRicerca = new Date();
-        	dataRicerca = dateFormatter.parse("11/12/2026");
         	
         	// Carica le configurazioni
         	AppConfig configFile = ConfigLoader.loadConfig();
+        	
+        	// Impostazione data inizio ricerca mail
+        	if (!configFile.dateFrom().isEmpty()) {
+        		dataRicerca = dateFormatter.parse(configFile.dateFrom());
+			}
             
         	// Stampa la configurazione
         	/*

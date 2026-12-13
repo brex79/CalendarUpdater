@@ -1,7 +1,5 @@
 package it.brex.CalendarUpdater;
 
-import java.util.Date;
-
 public record AppConfig (
     String host,
     String port,
@@ -11,5 +9,6 @@ public record AppConfig (
     String oggetto,
     String pathCalendar,
     String folderToMove,
-    String folderToCheck
+    String folderToCheck,
+    String dateFrom
 ) {}

@@ -7,5 +7,6 @@
 	"oggetto":"[SIAV] Modifica evento",
 	"pathCalendar": "https://dav.mailbox.org/caldav/Y2FsOi8vMC80NQ",
 	"folderToMove": "",
-	"folderToCheck": "INBOX/Siav/Siav_Eventi"
+	"folderToCheck": "INBOX/Siav/Siav_Eventi",
+	"dateFrom": "12/12/2026"
 }
